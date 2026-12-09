@@ -1,0 +1,85 @@
+name: Animate Image (H3 Studio)
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: "Image URL (https://...) or repo path (e.g. inputs/char.png)"
+        required: true
+      extra:
+        description: "Extra English scene direction (positive wording only)"
+        required: false
+        default: ""
+      motion:
+        description: "Motion preset"
+        type: choice
+        options: [dynamic_anime, cinematic_power, skill_motion]
+        default: dynamic_anime
+      duration:
+        description: "Seconds"
+        type: choice
+        options: ["10", "11", "8", "6", "5"]
+        default: "10"
+      fps:
+        type: choice
+        options: ["40", "48", "30", "24"]
+        default: "40"
+      resolution:
+        type: choice
+        options: [hd_576p, hd_720p, standard_512]
+        default: hd_576p
+      loop:
+        description: "Seamless crossfade loop"
+        type: boolean
+        default: true
+      blink:
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Fetch source image
+        env:
+          IMG: ${{ inputs.image }}
+        run: |
+          mkdir -p work
+          case "$IMG" in
+            http*) curl -fsSL "$IMG" -o work/source.img ;;
+            *) cp "$IMG" work/source.img ;;
+          esac
+      - name: Render on Modal GPU
+        env:
+          H3_MODAL_URL: ${{ secrets.H3_MODAL_URL }}
+          H3_API_TOKEN: ${{ secrets.H3_API_TOKEN }}
+          EXTRA: ${{ inputs.extra }}
+        run: |
+          FLAGS=""
+          [ "${{ inputs.loop }}" = "true" ] || FLAGS="$FLAGS --no-crossfade-loop"
+          [ "${{ inputs.blink }}" = "true" ] && FLAGS="$FLAGS --blink"
+          python3 scripts/call_modal_h3.py --image work/source.img --output work/raw.mp4 \
+            --motion "${{ inputs.motion }}" --duration "${{ inputs.duration }}" \
+            --fps "${{ inputs.fps }}" --resolution "${{ inputs.resolution }}" \
+            --steps 16 --upscale anime_2x --extra "$EXTRA" $FLAGS
+      - name: Finalize (silent + verify)
+        run: |
+          python3 scripts/finalize_video.py work/raw.mp4 "outputs/h3_${{ github.run_id }}.mp4" --silent --frames-dir outputs/frames
+          ffmpeg -loglevel error -y -i "outputs/h3_${{ github.run_id }}.mp4" -c:v libx264 -b:v 1350k -maxrate 1550k -bufsize 2700k -an -movflags +faststart "outputs/h3_${{ github.run_id }}_preview.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h3-${{ github.run_id }}
+          path: outputs/
+      - name: Publish release asset (direct download link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "render-${{ github.run_id }}" outputs/*.mp4 outputs/frames/*.png \
+            --title "Render ${{ github.run_id }}" --notes "image: ${{ inputs.image }} | ${{ inputs.motion }} ${{ inputs.fps }}fps loop=${{ inputs.loop }}"

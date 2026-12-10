@@ -51,6 +51,13 @@ image = (
 app = modal.App(APP_NAME)
 
 APP_PROMPTS = {
+    "auto_adaptive": (
+        "High-budget 2D anime sakuga animation bringing this exact illustration vividly to life while faithfully preserving the character's exact face, identity, eyes, irises, gaze, eyelashes, hairstyle, clothing, proportions, hand and finger count, 2D cel-shaded line art, palette, and full framing. "
+        "The character stays completely mute and composed: the lips remain firmly sealed and the jaw stays completely still in the exact original closed-mouth expression from the first frame to the final frame. "
+        "Keep the camera steady with locked framing and clean unobstructed artwork throughout one continuous uninterrupted living shot. "
+        "Animate smooth natural chest breathing, lively hair strands and bangs swaying in waves, and realistic secondary motion across loose fabric, ribbons, and clothing folds while keeping eyes, pupils, and hands crisp and steady. "
+        "Soundtrack: pure ambient environmental atmosphere and soft wind only, completely wordless with total vocal silence."
+    ),
     "dynamic_anime": (
         "High-budget 2D anime sakuga animation bringing this exact illustration vividly to life while faithfully preserving the character's exact face, identity, eyes, irises, gaze, eyelashes, hairstyle, clothing, proportions, 2D cel-shaded line art, and color palette. "
         "The character stays completely mute and stoic: the lips remain firmly sealed and the jaw stays completely still in the exact original closed-mouth expression from the first frame to the final frame. "
@@ -78,6 +85,162 @@ APP_PROMPTS = {
         "Soundtrack: pure deep wind hum and crackling atmospheric energy only, completely wordless with total vocal silence."
     ),
 }
+
+FX_THEMES = {
+    "sunlit_garden": {
+        "label_th": "สวนแสงแดด & กลีบดอกไม้",
+        "label_en": "Sunlit Garden & Petals",
+        "variants": [
+            "Gentle garden breeze sways hair strands, ribbons, and nearby leaves; delicate flower petals and golden pollen motes drift gracefully across sunlit foliage with warm dappled light shifting softly over hair and clothing.",
+            "Fresh spring wind ripples through trees and grass while soft cherry-blossom petals float diagonally through sunlit air, casting moving sunbeams and crisp rim highlights across the character and background.",
+            "Lively outdoor breeze animates foliage shadows, drifting leaves, and floating sunlit dust motes in layered depth planes while warm golden sunlight shimmers smoothly across eyes, hair edges, and fabric.",
+        ],
+    },
+    "cyber_neon": {
+        "label_th": "กลางคืนนีออน & ละอองฝน",
+        "label_en": "Cyber Neon & Rain",
+        "variants": [
+            "Cool night breeze ruffles hair and coat edges as shimmering neon rim reflections pulse smoothly across wet surfaces, fine angled rain streaks fall cleanly, and glowing city mist drifts behind the character.",
+            "Electric neon magenta and cyan highlights ripple softly over hair strands and shoulders while misty night vapor and luminous bokeh motes drift steadily across the dark urban backdrop.",
+            "Crisp cyber night atmosphere with fine drifting rain droplets, subtle wet specular sheen on clothing and hair edges, and smooth shifting neon glow reflections in the background.",
+        ],
+    },
+    "inferno_embers": {
+        "label_th": "เปลวไฟ & สะเก็ดไฟ",
+        "label_en": "Inferno & Embers",
+        "variants": [
+            "Strong heated updraft whips hair strands and fabric dramatically while glowing orange embers and rising sparks drift upward past the character with flickering warm firelight dancing across edges.",
+            "Swirling cinders, radiant sparks, and faint rising smoke wisps ascend smoothly across foreground and background depth planes as warm crimson-gold rim highlights shimmer steadily.",
+            "Dynamic warm wind carries floating glowing embers and heat-haze light pulses around the scene while dramatic amber fire reflections shift naturally across hair, clothing folds, and surroundings.",
+        ],
+    },
+    "ocean_breeze": {
+        "label_th": "ทะเล & ละอองน้ำ",
+        "label_en": "Ocean Breeze & Mist",
+        "variants": [
+            "Fresh sea breeze blows hair strands, ties, and fabric visibly while turquoise water surface glints with sunlit ripples, fine ocean mist droplets drift gently, and bright clouds glide slowly overhead.",
+            "Shimmering coastal water caustics and sparkling sun reflections dance across the scene as cool ocean wind lifts hair tips and fine sea-spray sparkles float softly in the sunlight.",
+            "Smooth rhythmic coastal waves shimmer beneath a crisp sea breeze, lifting loose hair and ribbons while translucent water-mist motes drift gracefully across sunlit air.",
+        ],
+    },
+    "arcane_magic": {
+        "label_th": "เวทมนตร์ & ละอองดาว",
+        "label_en": "Arcane Magic & Stardust",
+        "variants": [
+            "Luminous arcane mana motes and tiny crystalline sparkles orbit gently in layered depth planes while a soft etheric breeze lifts hair strands and subtle magical rim-light shimmers cleanly.",
+            "Ethereal glowing stardust wisps and soft aurora light waves flow gracefully behind the character as floating magical particles drift upward and delicate iridescent highlights shift across eyes and hair.",
+            "Mystical ambient energy pulses smoothly around existing magical accents, scattering slow floating star-sparkles and gentle breeze motion through hair and clothing folds.",
+        ],
+    },
+    "winter_snow": {
+        "label_th": "หิมะโปรย & แสงดาว",
+        "label_en": "Winter Snow & Frost",
+        "variants": [
+            "Crisp winter breeze gently sways hair and scarf/collar edges while soft snowflakes of varying sizes drift gracefully across foreground and background depth planes under cool sparkling light.",
+            "Serene snowfall glides diagonally through crisp air alongside delicate icy diamond-dust sparkles and subtle frosty light shimmer across hair highlights and winter surroundings.",
+            "Quiet snowy atmosphere with slow drifting snow flurries, gentle breathing motion, subtle icy mist wisps, and soft crystalline reflections shimmering cleanly across the scene.",
+        ],
+    },
+    "golden_cozy": {
+        "label_th": "แสงอุ่น & ฝุ่นแสง",
+        "label_en": "Golden Hour & Warm Dust",
+        "variants": [
+            "Warm golden-hour sunbeams stream softly across the scene, illuminating tiny floating dust motes while a gentle indoor/outdoor breeze sways hair strands and loose fabric comfortably.",
+            "Soft amber light rays shift gradually across hair highlights and clothing folds while delicate sunlit particles drift lazily in warm peaceful air.",
+            "Cozy warm evening glow breathes gently across the environment with slow floating golden motes, subtle fabric sway, and rich cinematic sunset rim highlights.",
+        ],
+    },
+    "moonlit_mist": {
+        "label_th": "ราตรีหมอก & ขนนกลอย",
+        "label_en": "Moonlit Mist & Feathers",
+        "variants": [
+            "Cool silver moonlight glints softly across hair and eyes while translucent night mist curls slowly across the background and delicate drifting feathers or pale petals float across the frame.",
+            "Atmospheric moonlit haze drifts serenely behind the character as a quiet night breeze lifts loose hair strands and pale luminous motes glide smoothly through the dark sky.",
+            "Calm nocturnal breeze ripples clothing folds and hair tips beneath cool silver-blue moonlight highlights while slow volumetric mist and soft floating wisps pass smoothly.",
+        ],
+    },
+}
+
+
+def analyze_scene_fx(image_bytes: bytes, fx_style: str = "auto", fx_variant: int = 0) -> dict:
+    """Inspect image palette/luminance/hue with PIL+numpy and pick adaptive anime FX."""
+    import io
+    import random as _rnd
+    import numpy as np
+    from PIL import Image, ImageOps
+
+    req_style = (fx_style or "auto").strip()
+    reason = "manual_selection"
+
+    if req_style not in FX_THEMES:
+        im = ImageOps.exif_transpose(Image.open(io.BytesIO(image_bytes))).convert("RGB")
+        im.thumbnail((128, 128), Image.Resampling.BILINEAR)
+        rgb = np.asarray(im, dtype=np.float32) / 255.0
+        hsv = np.asarray(im.convert("HSV"), dtype=np.float32)
+        h = hsv[:, :, 0]  # 0..255
+        s = hsv[:, :, 1] / 255.0
+        v = hsv[:, :, 2] / 255.0
+
+        mean_v = float(v.mean())
+        mean_s = float(s.mean())
+        dark_ratio = float((v < 0.28).mean())
+        bright_ratio = float((v > 0.76).mean())
+        sat_mask = (s > 0.22) & (v > 0.18)
+        sat_frac = float(sat_mask.mean())
+
+        if sat_frac > 0.03:
+            hs = h[sat_mask]
+            fire_share = float(((hs <= 20) | (hs >= 242)).mean())
+            gold_share = float(((hs > 20) & (hs <= 44)).mean())
+            green_share = float(((hs > 44) & (hs <= 112)).mean())
+            cyan_share = float(((hs > 112) & (hs <= 155)).mean())
+            blue_share = float(((hs > 155) & (hs <= 186)).mean())
+            purple_share = float(((hs > 186) & (hs < 242)).mean())
+        else:
+            fire_share = gold_share = green_share = cyan_share = blue_share = purple_share = 0.0
+
+        warm_score = float((rgb[:, :, 0] - rgb[:, :, 2]).mean())
+        if dark_ratio >= 0.42 and (cyan_share + purple_share >= 0.22 or (mean_s >= 0.35 and blue_share >= 0.28)):
+            chosen = "cyber_neon"
+            reason = "dark scene with vivid neon cyan/magenta/blue accents"
+        elif fire_share >= 0.30 and (mean_s >= 0.34 or dark_ratio >= 0.25):
+            chosen = "inferno_embers"
+            reason = "high warm crimson/orange fire palette"
+        elif purple_share >= 0.24 and mean_s >= 0.26:
+            chosen = "arcane_magic"
+            reason = "rich violet/magenta tones suited for arcane particles"
+        elif green_share >= 0.24:
+            chosen = "sunlit_garden"
+            reason = "abundant natural foliage green tones"
+        elif (cyan_share + blue_share) >= 0.34 and mean_v >= 0.46:
+            chosen = "ocean_breeze"
+            reason = "bright coastal blue/aqua palette"
+        elif bright_ratio >= 0.42 and mean_s <= 0.24:
+            chosen = "winter_snow"
+            reason = "high-key bright low-saturation winter tones"
+        elif dark_ratio >= 0.44:
+            chosen = "moonlit_mist"
+            reason = "low-key nocturnal tones suited for mist and moonlight"
+        elif warm_score >= 0.06 or gold_share >= 0.24:
+            chosen = "golden_cozy"
+            reason = "warm amber/golden hour lighting"
+        else:
+            chosen = "sunlit_garden" if mean_v >= 0.48 else "moonlit_mist"
+            reason = "balanced daylight palette" if mean_v >= 0.48 else "balanced cool/dim palette"
+    else:
+        chosen = req_style
+
+    theme = FX_THEMES[chosen]
+    variants = theme["variants"]
+    idx = _rnd.randrange(len(variants)) if int(fx_variant) < 0 else int(fx_variant) % len(variants)
+    return {
+        "fx_style": chosen,
+        "label_th": theme["label_th"],
+        "label_en": theme["label_en"],
+        "fx_variant": idx,
+        "prompt_snippet": variants[idx],
+        "reason": reason,
+    }
 
 
 @app.cls(
@@ -127,6 +290,8 @@ class H3Worker:
         loop_mode: bool = False,
         allow_blink: bool = False,
         crossfade_loop: bool = True,
+        fx_style: str = "auto",
+        fx_variant: int = 0,
     ) -> dict:
         import io
         import av
@@ -256,6 +421,14 @@ class H3Worker:
         model_fps = 24
         num_frames = 17 * math.ceil((int(duration_seconds) * model_fps - 5) / 17) + 5
         prompt = APP_PROMPTS.get(motion_preset, APP_PROMPTS["dynamic_anime"])
+        used_fx_style = fx_style
+        used_fx_variant = int(fx_variant)
+        if motion_preset == "auto_adaptive" or (fx_style and fx_style != "auto"):
+            fx_info = analyze_scene_fx(image_bytes, fx_style=fx_style, fx_variant=fx_variant)
+            used_fx_style = fx_info["fx_style"]
+            used_fx_variant = fx_info["fx_variant"]
+            if fx_info["prompt_snippet"] not in extra_instruction:
+                prompt += " " + fx_info["prompt_snippet"]
         if allow_blink:
             prompt += " The character performs one slow, clean, crisp blink near the middle while keeping exact eye shape and iris details."
         else:
@@ -417,6 +590,8 @@ class H3Worker:
                     "steps": int(steps),
                     "crossfade_loop": bool(crossfade_loop),
                     "seed": used_seed,
+                    "fx_style": used_fx_style,
+                    "fx_variant": used_fx_variant,
                     "elapsed_s": round(time.perf_counter() - t0, 1),
                     "bytes": len(video_bytes),
                 },
@@ -424,7 +599,7 @@ class H3Worker:
 
 
 # --- Lightweight CPU FastAPI gateway (costs ~$0 when idle, async job_id polling) ---
-web_image = modal.Image.debian_slim(python_version="3.12").pip_install("fastapi[standard]")
+web_image = modal.Image.debian_slim(python_version="3.12").pip_install("fastapi[standard]", "pillow", "numpy")
 
 
 @app.function(
@@ -450,6 +625,17 @@ def api():
     def auth_check(authorization: str | None = Header(default=None)):
         _check_auth(authorization)
         return {"ok": True}
+
+    @web.post("/analyze-fx")
+    def analyze_fx(data: dict = Body(...), authorization: str | None = Header(default=None)):
+        _check_auth(authorization)
+        if not data.get("image_b64"):
+            raise HTTPException(status_code=400, detail="missing image_b64")
+        return analyze_scene_fx(
+            base64.b64decode(data["image_b64"]),
+            fx_style=str(data.get("fx_style", "auto")),
+            fx_variant=int(data.get("fx_variant", 0)),
+        )
 
     @web.get("/", response_class=HTMLResponse)
     def home():
@@ -504,7 +690,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .drop.has-img .change-tag{display:block}
 
 /* Segmented motion selector */
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface2);padding:4px;border-radius:10px;border:1px solid var(--border)}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:var(--surface2);padding:4px;border-radius:10px;border:1px solid var(--border)}
 .seg button{background:transparent;border:0;color:var(--muted);font-size:12px;font-weight:500;padding:7px 6px;border-radius:7px;cursor:pointer;transition:.15s}
 .seg button.active{background:var(--text);color:var(--accent-fg)}
 
@@ -513,6 +699,10 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .chip{background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;transition:.15s}
 .chip:hover{border-color:var(--border-hi);color:var(--text)}
 .chip.active{background:rgba(255,255,255,.1);border-color:var(--text);color:var(--text)}
+.fx-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.fx-badge{font-size:11px;color:#34d399;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.28);border-radius:999px;padding:3px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.reroll-btn{background:var(--surface2);border:1px solid var(--border-hi);color:var(--text);border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;white-space:nowrap;transition:.15s}
+.reroll-btn:hover{border-color:#71717a;background:#1c1c21}
 
 input,select,textarea{width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:13px;outline:none;transition:.15s}
 input:focus,select:focus,textarea:focus{border-color:#71717a}
@@ -585,28 +775,37 @@ video{width:100%;max-height:580px;border-radius:12px;background:#000;display:blo
       <div class="section">
         <div class="lbl"><span>สไตล์การเคลื่อนไหว</span></div>
         <div class="seg" id="motionSeg">
-          <button type="button" data-val="dynamic_anime" class="active">พริ้วมีชีวิต</button>
+          <button type="button" data-val="auto_adaptive" class="active">✨ Auto ตามรูป</button>
+          <button type="button" data-val="skill_motion">นุ่มนวล (ล็อกกล้อง)</button>
+          <button type="button" data-val="dynamic_anime">พริ้วมีชีวิต</button>
           <button type="button" data-val="cinematic_power">ฉากพลัง</button>
-          <button type="button" data-val="skill_motion">นุ่มนวล</button>
         </div>
       </div>
 
       <div class="section">
-        <div class="lbl"><span>บรรยากาศฉาก</span><span style="font-size:11px">เลือก 1 คลิก</span></div>
-        <div class="chips" id="chips">
-          <button type="button" class="chip" data-txt="Strong forest breeze blowing hair strands visibly, swaying trees and leaves in the background, drifting dappled sunlight shafts and floating dust motes, rippling clothing folds.">ป่า · ลมแรง</button>
-          <button type="button" class="chip" data-txt="Steady sea breeze blowing hair and drawstrings visibly, rolling turquoise ocean waves with white sea foam lapping around the legs, sparkling sunlight glints on the water.">ทะเล · คลื่น</button>
-          <button type="button" class="chip" data-txt="Intense wind whipping hair and clothing dramatically, rising embers and glowing sparks drifting past, flickering warm firelight and drifting smoke in the background.">ไฟ · สะเก็ดไฟ</button>
-          <button type="button" class="chip" data-txt="Surging glowing aura energy waves radiating outward, strong wind whipping hair strands and fabric, floating luminous particles and shifting dramatic rim lighting.">ออร่าพลัง</button>
-          <button type="button" class="chip" data-txt="Wind-blown rain falling diagonally across the scene, hair and clothes rippling strongly in the storm breeze, glistening water droplets and moody drifting mist.">ฝนตก · ลม</button>
+        <div class="lbl"><span>โทนเอฟเฟกต์ (เปลี่ยนตามรูป / เลือกเอง)</span><span style="font-size:11px">มี 3 แบบต่อธีม</span></div>
+        <div class="fx-bar">
+          <span id="fxBadge" class="fx-badge">✨ อัปโหลดภาพเพื่อวิเคราะห์เอฟเฟกต์</span>
+          <button type="button" id="rerollBtn" class="reroll-btn">🎲 สุ่มเอฟเฟกต์ใหม่</button>
         </div>
-        <textarea id="extra" placeholder="คำสั่งฉากเพิ่มเติม (ไม่ใส่ก็ได้ — ภาษาอังกฤษ)"></textarea>
+        <div class="chips" id="chips">
+          <button type="button" class="chip active" data-fx="auto">✨ Auto ตามรูป</button>
+          <button type="button" class="chip" data-fx="sunlit_garden">🌿 สวน & กลีบดอก</button>
+          <button type="button" class="chip" data-fx="cyber_neon">🌃 นีออน & ฝน</button>
+          <button type="button" class="chip" data-fx="inferno_embers">🔥 ไฟ & สะเก็ด</button>
+          <button type="button" class="chip" data-fx="ocean_breeze">🌊 ทะเล & ละออง</button>
+          <button type="button" class="chip" data-fx="arcane_magic">🪄 เวทมนตร์</button>
+          <button type="button" class="chip" data-fx="winter_snow">❄️ หิมะโปรย</button>
+          <button type="button" class="chip" data-fx="golden_cozy">🌅 แสงอุ่น & ฝุ่น</button>
+          <button type="button" class="chip" data-fx="moonlit_mist">🌙 หมอก & ขนนก</button>
+        </div>
+        <textarea id="extra" placeholder="คำสั่งฉากเพิ่มเติม (ระบบจะเติมให้อัตโนมัติเมื่อเลือกภาพ — แก้ไขได้)"></textarea>
       </div>
 
       <details>
-        <summary><span>ตั้งค่าขั้นสูง</span><span id="advSummary" class="summary-val">10s · 576p→2K · 40fps Anti-Ghost · 16 steps · Loop</span></summary>
+        <summary><span>ตั้งค่าขั้นสูง</span><span id="advSummary" class="summary-val">8s · 576p→2K · 40fps Anti-Ghost · 16 steps · Loop</span></summary>
         <div class="adv-grid">
-          <div><label>ความยาว</label><select id="dur"><option>6</option><option>8</option><option selected>10</option><option>11</option></select></div>
+          <div><label>ความยาว</label><select id="dur"><option>6</option><option selected>8</option><option>10</option><option>11</option></select></div>
           <div><label>Steps</label><select id="steps"><option>12</option><option selected>16</option><option>20</option></select></div>
           <div><label>FPS</label><select id="fps"><option value="24">24 (แท้)</option><option value="30">30</option><option value="40" selected>40 (Anti-Ghost AAA)</option><option value="48">48 (Anti-Ghost)</option></select></div>
           <div><label>ความละเอียด</label><select id="res"><option value="standard_512">512p</option><option value="hd_576p" selected>576p (2K)</option><option value="hd_720p">720p (2.5K)</option></select></div>
@@ -647,7 +846,7 @@ video{width:100%;max-height:580px;border-radius:12px;background:#000;display:blo
 
 <script>
 const $=id=>document.getElementById(id);
-let token='', imgB64='', motionVal='dynamic_anime';
+let token='', imgB64='', motionVal='auto_adaptive', fxStyleVal='auto', fxVariantVal=0;
 
 function showStage(name){
   ['emptyState','loadingState','errState','resultState'].forEach(k=>$(k).classList.toggle('hidden', k!==name));
@@ -699,11 +898,29 @@ if(urlTok){
   verifyAndEnter(localStorage.getItem('h3_api_token')||'',true);
 }
 
+async function refreshFxPreview(){
+  if(!imgB64 || !token) return;
+  $('fxBadge').textContent='⏳ กำลังวิเคราะห์โทนภาพ...';
+  try{
+    const r=await fetch('/analyze-fx',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+      body:JSON.stringify({image_b64:imgB64, fx_style:fxStyleVal, fx_variant:fxVariantVal})
+    });
+    if(!r.ok) return;
+    const d=await r.json();
+    $('fxBadge').textContent=`✨ ${d.label_th} (แบบ ${d.fx_variant+1}/3)`;
+    $('extra').value=d.prompt_snippet||'';
+  }catch(_e){
+    $('fxBadge').textContent='✨ พร้อมเลือกธีมเอฟเฟกต์';
+  }
+}
+
 // Image load (click, drag-drop, Ctrl+V paste)
 function loadImgFile(f){
   if(!f || !f.type.startsWith('image/')) return;
   const r=new FileReader();
-  r.onload=()=>{ imgB64=r.result.split(',')[1]; $('preview').src=r.result; $('drop').classList.add('has-img'); };
+  r.onload=()=>{ imgB64=r.result.split(',')[1]; $('preview').src=r.result; $('drop').classList.add('has-img'); refreshFxPreview(); };
   r.readAsDataURL(f);
 }
 $('drop').addEventListener('click',()=>$('file').click());
@@ -722,10 +939,15 @@ $('motionSeg').querySelectorAll('button').forEach(b=>b.addEventListener('click',
   b.classList.add('active'); motionVal=b.dataset.val;
 }));
 $('chips').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
-  const was=b.classList.contains('active');
   $('chips').querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
-  if(was){ $('extra').value=''; } else { b.classList.add('active'); $('extra').value=b.dataset.txt; }
+  b.classList.add('active');
+  fxStyleVal=b.dataset.fx||'auto';
+  refreshFxPreview();
 }));
+$('rerollBtn').addEventListener('click',()=>{
+  fxVariantVal=(fxVariantVal+1)%3;
+  refreshFxPreview();
+});
 
 async function pollJob(job_id, t0){
   $('go').disabled=true;
@@ -776,7 +998,9 @@ $('go').addEventListener('click',async()=>{
         ai_upscale:$('up').value, seed:+$('seed').value,
         loop_mode:lpMode==='lock',
         crossfade_loop:lpMode==='xfade',
-        allow_blink:$('blink').value==='1'
+        allow_blink:$('blink').value==='1',
+        fx_style:fxStyleVal,
+        fx_variant:fxVariantVal
       })
     });
     if(!sub.ok) throw new Error(await sub.text());
@@ -808,6 +1032,8 @@ $('go').addEventListener('click',async()=>{
             loop_mode=bool(data.get("loop_mode", False)),
             allow_blink=bool(data.get("allow_blink", False)),
             crossfade_loop=bool(data.get("crossfade_loop", True)),
+            fx_style=str(data.get("fx_style", "auto")),
+            fx_variant=int(data.get("fx_variant", 0)),
         )
         return {"job_id": call.object_id, "status": "queued"}
 

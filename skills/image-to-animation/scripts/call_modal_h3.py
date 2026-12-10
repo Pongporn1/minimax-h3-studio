@@ -31,7 +31,12 @@ def main():
     p.add_argument("--duration", type=int, default=10, choices=[5, 6, 8, 10, 11])
     p.add_argument("--steps", type=int, default=16, choices=[8, 12, 16, 20])
     p.add_argument("--fps", type=int, default=40, choices=[24, 30, 40, 48])
-    p.add_argument("--motion", default="dynamic_anime", choices=["dynamic_anime", "cinematic_power", "skill_motion"])
+    p.add_argument("--motion", default="dynamic_anime", choices=["auto_adaptive", "dynamic_anime", "cinematic_power", "skill_motion"])
+    p.add_argument("--fx-style", default="auto", choices=[
+        "auto", "sunlit_garden", "cyber_neon", "inferno_embers", "ocean_breeze",
+        "arcane_magic", "winter_snow", "golden_cozy", "moonlit_mist",
+    ])
+    p.add_argument("--fx-variant", type=int, default=0)
     p.add_argument("--resolution", default="hd_576p", choices=["standard_512", "hd_576p", "hd_720p"])
     p.add_argument("--upscale", default="anime_2x", choices=["none", "anime_2x"])
     p.add_argument("--seed", type=int, default=-1)
@@ -62,6 +67,8 @@ def main():
         "loop_mode": bool(args.loop),
         "crossfade_loop": not bool(args.no_crossfade_loop) and not bool(args.loop),
         "allow_blink": bool(args.blink),
+        "fx_style": args.fx_style,
+        "fx_variant": args.fx_variant,
     }).encode()
 
     t0 = time.time()
@@ -69,7 +76,7 @@ def main():
     with urllib.request.urlopen(req, timeout=60) as resp:
         job = json.loads(resp.read().decode())
     job_id = job["job_id"]
-    print(f"submitted job_id={job_id} ({args.motion}, {args.resolution}, {args.steps} steps, {args.fps} fps, loop={args.loop})...", file=sys.stderr, flush=True)
+    print(f"submitted job_id={job_id} ({args.motion}, fx={args.fx_style}#{args.fx_variant}, {args.resolution}, {args.steps} steps, {args.fps} fps, loop={args.loop})...", file=sys.stderr, flush=True)
 
     while True:
         time.sleep(args.poll_interval)

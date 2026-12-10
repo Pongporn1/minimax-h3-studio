@@ -13,7 +13,8 @@ Create a short animated video from a supplied still image. Prioritize fidelity t
 2. **Use the deployed Modal H200 Studio backend (`scripts/call_modal_h3.py`).**
    - Credentials (`H3_MODAL_URL`, `H3_API_TOKEN`) load automatically from `~/.config/h3_modal/env`.
    - Backend runs MiniMax-H3 on **H200/H100/A100-80GB** + **Anti-Ghost RIFE v4.25 (40 FPS with occlusion guard)** + **single-pass cosine Crossfade Loop** + **Real-ESRGAN Anime 2×** (`CRF 14` AAA quality).
-   - Presets: `dynamic_anime` (default — vivid wind, blowing hair, lively background), `cinematic_power` (energy/aura), `skill_motion` (calm/subtle).
+   - Presets: `auto_adaptive` (default for Web/GitHub jobs — auto-detects scene theme & adds adaptive FX while locking camera framing), `dynamic_anime` (vivid wind, blowing hair, lively background), `cinematic_power` (energy/aura), `skill_motion` (calm/subtle).
+- Adaptive FX themes (`--fx-style` + `--fx-variant 0..2`): `auto`, `sunlit_garden`, `cyber_neon`, `inferno_embers`, `ocean_breeze`, `arcane_magic`, `winter_snow`, `golden_cozy`, `moonlit_mist`.
    - Fallback: Colab Cell 5 via `scripts/generate_video_minimax_h3.py` if Modal is unavailable.
 3. **Inspect the image once** to craft tailored English scene-specific direction (`--extra-file`): describe what should blow in the wind (hair, fabric, drawstrings), background elements (trees, dappled light, waves, particles), and breathing. Keep `--blink` off by default so 2D anime eyes stay razor-sharp and ghost-free.
 4. **Prompt rules for MiniMax-H3 (CRITICAL):**
@@ -21,7 +22,7 @@ Create a short animated video from a supplied still image. Prioritize fidelity t
    - **Never** write negative speech words like `"no talking"`, `"no lip-sync"`, or `"avoid mouth movement"` — they can trigger the speech/mouth branch.
    - Instead, steer positively: `"The character stays completely mute with firmly sealed lips and a motionless jaw. Soundtrack: pure ambient wind and environmental atmosphere only, completely wordless."` (already built into all presets).
 5. **Generate once (AAA Profile):**
-   `python3 scripts/call_modal_h3.py --image <source_image> --output <raw.mp4> --motion dynamic_anime --resolution hd_576p --steps 16 --fps 40 --upscale anime_2x --extra-file <extra.txt>`
+   `python3 scripts/call_modal_h3.py --image <source_image> --output <raw.mp4> --motion auto_adaptive --fx-style auto --fx-variant 0 --resolution hd_576p --steps 16 --fps 40 --upscale anime_2x --extra-file <extra.txt>`
    (Seamless forward Crossfade Loop is enabled by default; pass `--no-crossfade-loop` to disable, `--blink` only if blinking is requested, or `--resolution hd_720p` for 2.5K.)
 6. **Verify before delivery:** Run `scripts/finalize_video.py <raw.mp4> <final.mp4> --silent --frames-dir <frames_dir>` to confirm playability, dimensions, duration, FPS, silent output, and visually inspect `start.png`, `middle.png`, and `end.png`.
 7. **Deliver:**

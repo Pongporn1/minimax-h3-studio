@@ -2,12 +2,12 @@
 
 แปลงภาพตัวละครอนิเมะ 2D เป็นวิดีโอ **AAA 40 FPS · Zero-Ghost · Seamless Loop · 2K · ไม่มีเสียง** บน Modal Serverless GPU (H200 / H100 / A100-80GB)
 
-Pipeline: MiniMax-H3 (`fl2va`) → Anti-Ghost RIFE v4.25 (40 FPS) → Cosine Crossfade Loop → Real-ESRGAN Anime 2× → H.264 CRF 14
+Pipeline: MiniMax-H3 (`fl2va`) + **Image-Adaptive FX Engine (8 ธีม × 3 แบบ + Auto-Detect)** → Anti-Ghost RIFE v4.25 (40 FPS) → Cosine Crossfade Loop → Real-ESRGAN Anime 2× → H.264 CRF 14
 
 ## โครงสร้าง
 | Path | หน้าที่ |
 |---|---|
-| `modal_app/modal_h3.py` | Modal app (GPU worker + Web UI + REST API `/submit`, `/result/{id}`) |
+| `modal_app/modal_h3.py` | Modal app (GPU worker + Image-Adaptive FX analyzer `/analyze-fx` + Web UI + REST API `/submit`, `/result/{id}`) |
 | `scripts/prepare_job.py` | แปลงไฟล์งาน `inputs/jobs/*.json` (หรือ `workflow_dispatch`) และตรวจ magic bytes ของภาพ |
 | `scripts/call_modal_h3.py` | Client ส่งภาพ → รับ MP4 |
 | `scripts/finalize_video.py` | ตรวจ ffprobe, ตัดเสียง, ดึงเฟรมตรวจ |
@@ -25,10 +25,10 @@ modal deploy modal_app/modal_h3.py
 
 ## ใช้กับ Gemini ผ่าน GitHub MCP
 1. เชื่อมต่อ [GitHub MCP Server](https://github.com/github/github-mcp-server) (`https://api.githubcopilot.com/mcp/`) ใน Gemini Web หรือ Gemini CLI
-2. ใน **Gemini Task Mode** แนบรูปแล้วสั่งให้ทำตาม `GEMINI.md`:
-   - Gemini จะแปลงภาพเป็น Base64 ใน Sandbox แล้ว push ไฟล์ JSON ไปที่ `inputs/jobs/<timestamp>.json` บน `main` ผ่าน GitHub MCP
+2. ใน **Gemini Task Mode** แค่แนบรูปแล้วสั่งประโยคสั้นๆ (เช่น `"ทำวิดีโอ"`, `"แนวไฟ"`, `"สุ่มเอฟเฟกต์ใหม่"`):
+   - Gemini จะทำตาม `GEMINI.md` โดยใช้ `motion: "auto_adaptive"`, เลือก `fx_style` (`auto` หรือ 8 ธีม: `sunlit_garden`, `cyber_neon`, `inferno_embers`, `ocean_breeze`, `arcane_magic`, `winter_snow`, `golden_cozy`, `moonlit_mist`) พร้อมเติม `extra` เชิงบวกเฉพาะรูป แล้ว push ไฟล์ JSON ไปที่ `inputs/jobs/<timestamp>.json` บน `main` ผ่าน GitHub MCP
    - การ push เข้า `inputs/jobs/*.json` จะทริกเกอร์ `animate.yml` ให้ส่งงานไปเรนเดอร์บน Modal GPU เบื้องหลังอัตโนมัติ (ไม่ต้องใช้ tool ฝั่ง GitHub Actions ใน MCP)
-   - หรือกด `workflow_dispatch` เองด้วย `image=inputs/char.png` / URL `https://...`
+   - หรือกด `workflow_dispatch` เองด้วย `image=inputs/char.png` / URL `https://...` (หรือใช้หน้า Web UI ของ Modal ที่มีปุ่ม **✨ Auto ตามรูป** และ **🎲 สุ่มเอฟเฟกต์ใหม่** ได้เลย)
 3. ผลลัพธ์: Release `render-<run_id>` มี master MP4, preview <2MB และเฟรม start/middle/end (และใน Release notes ระบุชื่อไฟล์ `job: inputs/jobs/...json` ไว้ให้ค้นหาง่าย)
 
 ## Prompt rule

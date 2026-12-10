@@ -17,13 +17,27 @@ on:
       motion:
         description: "Motion preset"
         type: choice
-        options: [dynamic_anime, cinematic_power, skill_motion]
-        default: dynamic_anime
+        options: [auto_adaptive, skill_motion, dynamic_anime, cinematic_power]
+        default: auto_adaptive
+      fx_style:
+        description: "Adaptive visual FX theme"
+        type: choice
+        options:
+          - auto
+          - sunlit_garden
+          - cyber_neon
+          - inferno_embers
+          - ocean_breeze
+          - arcane_magic
+          - winter_snow
+          - golden_cozy
+          - moonlit_mist
+        default: auto
       duration:
         description: "Seconds"
         type: choice
-        options: ["10", "11", "8", "6", "5"]
-        default: "10"
+        options: ["8", "6", "10", "11", "5"]
+        default: "8"
       fps:
         description: "FPS"
         type: choice
@@ -64,6 +78,7 @@ jobs:
           INPUT_IMAGE: ${{ inputs.image }}
           INPUT_EXTRA: ${{ inputs.extra }}
           INPUT_MOTION: ${{ inputs.motion }}
+          INPUT_FX_STYLE: ${{ inputs.fx_style }}
           INPUT_DURATION: ${{ inputs.duration }}
           INPUT_FPS: ${{ inputs.fps }}
           INPUT_RESOLUTION: ${{ inputs.resolution }}
@@ -79,7 +94,10 @@ jobs:
           [ "${{ steps.job.outputs.loop }}" = "true" ] || FLAGS="$FLAGS --no-crossfade-loop"
           [ "${{ steps.job.outputs.blink }}" = "true" ] && FLAGS="$FLAGS --blink"
           python3 scripts/call_modal_h3.py --image work/source.img --output work/raw.mp4 \
-            --motion "${{ steps.job.outputs.motion }}" --duration "${{ steps.job.outputs.duration }}" \
+            --motion "${{ steps.job.outputs.motion }}" \
+            --fx-style "${{ steps.job.outputs.fx_style }}" \
+            --fx-variant "${{ steps.job.outputs.fx_variant }}" \
+            --duration "${{ steps.job.outputs.duration }}" \
             --fps "${{ steps.job.outputs.fps }}" --resolution "${{ steps.job.outputs.resolution }}" \
             --steps "${{ steps.job.outputs.steps }}" --upscale "${{ steps.job.outputs.upscale }}" \
             --seed "${{ steps.job.outputs.seed }}" --extra-file work/extra.txt $FLAGS
@@ -97,4 +115,4 @@ jobs:
         run: |
           gh release create "render-${{ github.run_id }}" outputs/*.mp4 outputs/frames/*.png \
             --title "Render ${{ github.run_id }}" \
-            --notes "job: ${{ steps.job.outputs.job_file }} | image: ${{ steps.job.outputs.image_label }} | ${{ steps.job.outputs.motion }} ${{ steps.job.outputs.fps }}fps loop=${{ steps.job.outputs.loop }}"
+            --notes "job: ${{ steps.job.outputs.job_file }} | image: ${{ steps.job.outputs.image_label }} | ${{ steps.job.outputs.motion }} fx=${{ steps.job.outputs.fx_style }}#${{ steps.job.outputs.fx_variant }} ${{ steps.job.outputs.fps }}fps loop=${{ steps.job.outputs.loop }}"

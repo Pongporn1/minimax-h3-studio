@@ -14,7 +14,18 @@ import sys
 import urllib.request
 from pathlib import Path
 
-MOTIONS = {"dynamic_anime", "cinematic_power", "skill_motion"}
+MOTIONS = {"auto_adaptive", "dynamic_anime", "cinematic_power", "skill_motion"}
+FX_STYLES = {
+    "auto",
+    "sunlit_garden",
+    "cyber_neon",
+    "inferno_embers",
+    "ocean_breeze",
+    "arcane_magic",
+    "winter_snow",
+    "golden_cozy",
+    "moonlit_mist",
+}
 DURATIONS = {"5", "6", "8", "10", "11"}
 FPS_VALUES = {"24", "30", "40", "48"}
 RESOLUTIONS = {"standard_512", "hd_576p", "hd_720p"}
@@ -177,8 +188,13 @@ def main() -> None:
             _die(f"{job_rel} must specify non-empty image_b64 or image")
 
         extra = str(data.get("extra") or "")
-        motion = _validate_choice(data.get("motion"), "dynamic_anime", MOTIONS, "motion")
-        duration = _validate_choice(data.get("duration"), "10", DURATIONS, "duration")
+        motion = _validate_choice(data.get("motion"), "auto_adaptive", MOTIONS, "motion")
+        fx_style = _validate_choice(data.get("fx_style"), "auto", FX_STYLES, "fx_style")
+        try:
+            fx_variant = str(int(0 if data.get("fx_variant") is None or str(data.get("fx_variant")).strip() == "" else data["fx_variant"]))
+        except (TypeError, ValueError):
+            _die(f"invalid fx_variant: {data.get('fx_variant')!r}")
+        duration = _validate_choice(data.get("duration"), "8", DURATIONS, "duration")
         fps = _validate_choice(data.get("fps"), "40", FPS_VALUES, "fps")
         resolution = _validate_choice(data.get("resolution"), "hd_576p", RESOLUTIONS, "resolution")
         steps = _validate_choice(data.get("steps"), "16", STEPS_VALUES, "steps")
@@ -195,8 +211,10 @@ def main() -> None:
         _fetch_image_ref(ref, repo_root, out_img)
         image_label = ref
         extra = os.environ.get("INPUT_EXTRA", "")
-        motion = _validate_choice(os.environ.get("INPUT_MOTION"), "dynamic_anime", MOTIONS, "motion")
-        duration = _validate_choice(os.environ.get("INPUT_DURATION"), "10", DURATIONS, "duration")
+        motion = _validate_choice(os.environ.get("INPUT_MOTION"), "auto_adaptive", MOTIONS, "motion")
+        fx_style = _validate_choice(os.environ.get("INPUT_FX_STYLE"), "auto", FX_STYLES, "fx_style")
+        fx_variant = "0"
+        duration = _validate_choice(os.environ.get("INPUT_DURATION"), "8", DURATIONS, "duration")
         fps = _validate_choice(os.environ.get("INPUT_FPS"), "40", FPS_VALUES, "fps")
         resolution = _validate_choice(os.environ.get("INPUT_RESOLUTION"), "hd_576p", RESOLUTIONS, "resolution")
         steps = _validate_choice(os.environ.get("INPUT_STEPS"), "16", STEPS_VALUES, "steps")
@@ -211,6 +229,8 @@ def main() -> None:
         "job_file": re.sub(r"[\r\n]+", " ", job_rel),
         "image_label": re.sub(r"[\r\n]+", " ", image_label),
         "motion": motion,
+        "fx_style": fx_style,
+        "fx_variant": fx_variant,
         "duration": duration,
         "fps": fps,
         "resolution": resolution,

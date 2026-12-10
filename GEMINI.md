@@ -1,49 +1,45 @@
 # Instructions for Gemini (`Pongporn1/minimax-h3-studio`)
 
-When animating an image for the user via `@GitHub MCP Server`, **read and follow [`skills/image-to-animation/SKILL.md`](./skills/image-to-animation/SKILL.md)** end-to-end. Never skip scene inspection or leave `"extra"` empty.
+When the user attaches an image or sends a short request (e.g. `"ทำวิดีโอ"`, `"ทำให้หน่อย"`, `"ขอแนวไฟ"`, `"แนวไซเบอร์"`, `"สุ่มเอฟเฟกต์ใหม่"`), **do NOT ask for technical flags or confirmation**. Automatically run the full `image-to-animation` pipeline via `@GitHub MCP Server` + Google Drive.
 
-## Mandatory Workflow
+## 1-Sentence Auto-Run Workflow
 
-### 1. Read the Skill & Inspect the Image First
-- Read `skills/image-to-animation/SKILL.md` via `@GitHub MCP Server` before creating any render job.
-- Visually inspect the user's attached or linked image and craft a tailored, **positive-only** English `"extra"` direction (NEVER leave `"extra": ""` blank):
-  - Name specific visible elements that should move gently (e.g., hair strands, ribbons/ties, loose clothing folds, sunlit foliage, drifting dust/light motes, quiet chest breathing).
-  - Include positive camera & continuity steering so framing stays locked and unobstructed through the final frame — for example:
-    `"Keep the camera completely steady with exact original framing and clean unobstructed artwork from the first frame to the final frame in one continuous uninterrupted living scene."`
-- **CRITICAL MiniMax-H3 Prompt Rule:** MiniMax-H3 is a joint video+audio model with **no `negative_prompt`**. **NEVER** use negative phrasing (such as `"no talking"`, `"no lip-sync"`, `"no text"`, `"no end-card"`, `"no zoom"`, or `"avoid ..."`) inside `"extra"` — negative words can trigger speech or title-card artifacts. Always steer positively (e.g., `"lips stay firmly sealed"`, `"clean unobstructed artwork"`, `"steady locked camera"`).
+### 1. Read Skill & Inspect the Image First
+- Read `skills/image-to-animation/SKILL.md` via `@GitHub MCP Server`.
+- Visually inspect the user's attached or linked image and choose:
+  - **`motion`**: default **`"auto_adaptive"`** (locks camera steady for close-ups and applies adaptive visual FX on Modal GPU; use `"skill_motion"` for ultra-calm motion or `"cinematic_power"` for high-energy power aura).
+  - **`fx_style`**: pick `"auto"` by default, or match user hints / scene mood from the 8 themes:
+    `sunlit_garden` | `cyber_neon` | `inferno_embers` | `ocean_breeze` | `arcane_magic` | `winter_snow` | `golden_cozy` | `moonlit_mist`
+  - **`fx_variant`**: `0` by default (`1` or `2` when the user asks for a new/different effect or re-render!).
+  - **`extra` (MANDATORY — never leave empty):** Write 1–2 crisp, **positive-only** English sentences tailored to the image (specific hair/ribbon/fabric/background motion + positive locked framing continuity: `"Keep the camera completely steady with exact original framing and clean unobstructed artwork from the first frame to the final frame in one continuous uninterrupted living scene."`).
+- **CRITICAL MiniMax-H3 Prompt Rule:** MiniMax-H3 has **no `negative_prompt`**. **NEVER** write negative words starting with `"no ..."` or `"avoid ..."` inside `"extra"`. Always steer positively (`"lips stay firmly sealed"`, `"clean unobstructed artwork"`, `"steady locked camera"`).
 
-### 2. Choose Preset & Loop-Safe Settings
-- `"motion"`:
-  - Default to **`"skill_motion"`** for close-up / portrait character illustrations (locks camera framing steady and prevents zoom drift).
-  - Use `"dynamic_anime"` for wider scenic shots where stronger wind and gentle camera breathing are desired.
-  - Use `"cinematic_power"` for energy, aura, or glowing particle scenes.
-- `"duration"`: Default to **`"8"`** (or `"6"`) for clean seamless loops with lower risk of tail drift or hallucinated title/end-slates (use `"10"` only when requested).
-- `"fps"`: `"40"` (default; Anti-Ghost RIFE v4.25).
-- `"resolution"`: `"hd_576p"` (default; Real-ESRGAN Anime 2x upscales to 2K).
-- `"loop"`: `true` (default; seamless forward cosine crossfade loop).
-- `"blink"`: `false` (default; keeps 2D anime eyes sharp and ghost-free unless blinking is requested).
+### 2. Defaults (Zero Questions Asked)
+Unless the user specifies otherwise, always use:
+- `"duration": "8"` (clean seamless loop with minimal tail drift)
+- `"fps": "40"` (Anti-Ghost RIFE v4.25)
+- `"resolution": "hd_576p"` (2x upscaled to 2K)
+- `"loop": true`, `"blink": false`
 
-### 3. Prepare Image Reference (`"image"` vs `"image_b64"`)
-- **Recommended (`"image"` URL):** Upload or use a direct download `https://...` URL (e.g. `https://drive.google.com/uc?export=download&id=<FILE_ID>` on Google Drive, or an existing `inputs/...` repo path).
-- **Avoid giant `image_b64` in MCP tool arguments:** Do NOT output hundreds of KB of Base64 text through `@GitHub MCP Server` parameters (risks truncation/corruption), and NEVER guess or fabricate Base64 without reading real binary bytes in Sandbox.
-
-### 4. Submit Job via `@GitHub MCP Server` (`create_or_update_file`)
-- Create a unique JSON file at `inputs/jobs/<YYYYMMDD_HHMMSS>_<slug>.json` on `main`:
+### 3. Upload Image Link & Submit Job Immediately
+- **Image source:** If the user provided a public `https://...` image URL, use it directly. If the user attached an image in chat, upload it to Google Drive with link sharing enabled and use the direct download URL `https://drive.google.com/uc?export=download&id=<FILE_ID>` in `"image"` (never pass huge `image_b64` strings through MCP tool parameters).
+- **Push job JSON via `@GitHub MCP Server` (`create_or_update_file`)** to a unique path `inputs/jobs/<YYYYMMDD_HHMMSS>_<slug>.json` on `main`:
   ```json
   {
     "image": "https://drive.google.com/uc?export=download&id=<FILE_ID>",
-    "motion": "skill_motion",
+    "motion": "auto_adaptive",
+    "fx_style": "auto",
+    "fx_variant": 0,
     "duration": "8",
     "fps": "40",
     "resolution": "hd_576p",
     "loop": true,
     "blink": false,
-    "extra": "<positive English scene direction tailored to the image>"
+    "extra": "<tailored positive English scene direction>"
   }
   ```
-- Pushing `inputs/jobs/*.json` to `main` automatically triggers `.github/workflows/animate.yml` -> Modal GPU render (~5–15 min; runs in the background even if the chat closes) -> GitHub Release `render-<run_id>`.
+- Pushing `inputs/jobs/*.json` triggers `.github/workflows/animate.yml` -> Modal GPU render (~5–15 min in the background even if the chat closes) -> GitHub Release `render-<run_id>`.
 
-### 5. Post-Render QA Before Delivery
-- Check GitHub Releases (`list_releases` / `get_latest_release` via `@GitHub MCP Server`) for the release whose notes match `job: inputs/jobs/<filename>.json`.
-- Inspect the published QA frames (`start.png`, `middle.png`, `end.png`) to verify steady framing, identity fidelity, sealed lips, sharp eyes, and a clean loop seam free of overlaid text/silhouettes before sending the final master MP4 and `_preview.mp4` download links.
-- If a temporary public Google Drive link was created for the source image, remind the user to disable link sharing once the render completes.
+### 4. Immediate Reply & Post-Render QA
+- Right after pushing the job file, reply briefly in Thai confirming: job file path, chosen `fx_style` / `fx_variant`, and clickable links to Actions (`https://github.com/Pongporn1/minimax-h3-studio/actions`) and Releases (`https://github.com/Pongporn1/minimax-h3-studio/releases`).
+- When checking or delivering the finished Release (`list_releases` / `get_latest_release` matching `job: inputs/jobs/<filename>.json`), inspect `frames/start.png`, `frames/middle.png`, and `frames/end.png` to confirm steady framing, sealed lips, sharp eyes, and a clean loop seam before sending the MP4 links (and remind the user to turn off temporary Drive link sharing if used).

@@ -1,6 +1,10 @@
 name: Animate Image (H3 Studio)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "inputs/jobs/*.json"
   workflow_dispatch:
     inputs:
       image:
@@ -21,10 +25,12 @@ on:
         options: ["10", "11", "8", "6", "5"]
         default: "10"
       fps:
+        description: "FPS"
         type: choice
         options: ["40", "48", "30", "24"]
         default: "40"
       resolution:
+        description: "Resolution"
         type: choice
         options: [hd_576p, hd_720p, standard_512]
         default: hd_576p
@@ -45,30 +51,38 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: Fetch source image
+      - name: Prepare job and source image
+        id: job
         env:
-          IMG: ${{ inputs.image }}
-        run: |
-          mkdir -p work
-          case "$IMG" in
-            http*) curl -fsSL "$IMG" -o work/source.img ;;
-            *) cp "$IMG" work/source.img ;;
-          esac
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+          GITHUB_SHA: ${{ github.sha }}
+          INPUT_IMAGE: ${{ inputs.image }}
+          INPUT_EXTRA: ${{ inputs.extra }}
+          INPUT_MOTION: ${{ inputs.motion }}
+          INPUT_DURATION: ${{ inputs.duration }}
+          INPUT_FPS: ${{ inputs.fps }}
+          INPUT_RESOLUTION: ${{ inputs.resolution }}
+          INPUT_LOOP: ${{ inputs.loop }}
+          INPUT_BLINK: ${{ inputs.blink }}
+        run: python3 scripts/prepare_job.py
       - name: Render on Modal GPU
         env:
           H3_MODAL_URL: ${{ secrets.H3_MODAL_URL }}
           H3_API_TOKEN: ${{ secrets.H3_API_TOKEN }}
-          EXTRA: ${{ inputs.extra }}
         run: |
           FLAGS=""
-          [ "${{ inputs.loop }}" = "true" ] || FLAGS="$FLAGS --no-crossfade-loop"
-          [ "${{ inputs.blink }}" = "true" ] && FLAGS="$FLAGS --blink"
+          [ "${{ steps.job.outputs.loop }}" = "true" ] || FLAGS="$FLAGS --no-crossfade-loop"
+          [ "${{ steps.job.outputs.blink }}" = "true" ] && FLAGS="$FLAGS --blink"
           python3 scripts/call_modal_h3.py --image work/source.img --output work/raw.mp4 \
-            --motion "${{ inputs.motion }}" --duration "${{ inputs.duration }}" \
-            --fps "${{ inputs.fps }}" --resolution "${{ inputs.resolution }}" \
-            --steps 16 --upscale anime_2x --extra "$EXTRA" $FLAGS
+            --motion "${{ steps.job.outputs.motion }}" --duration "${{ steps.job.outputs.duration }}" \
+            --fps "${{ steps.job.outputs.fps }}" --resolution "${{ steps.job.outputs.resolution }}" \
+            --steps "${{ steps.job.outputs.steps }}" --upscale "${{ steps.job.outputs.upscale }}" \
+            --seed "${{ steps.job.outputs.seed }}" --extra-file work/extra.txt $FLAGS
       - name: Finalize (silent + verify)
         run: |
           python3 scripts/finalize_video.py work/raw.mp4 "outputs/h3_${{ github.run_id }}.mp4" --silent --frames-dir outputs/frames
@@ -82,4 +96,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "render-${{ github.run_id }}" outputs/*.mp4 outputs/frames/*.png \
-            --title "Render ${{ github.run_id }}" --notes "image: ${{ inputs.image }} | ${{ inputs.motion }} ${{ inputs.fps }}fps loop=${{ inputs.loop }}"
+            --title "Render ${{ github.run_id }}" \
+            --notes "job: ${{ steps.job.outputs.job_file }} | image: ${{ steps.job.outputs.image_label }} | ${{ steps.job.outputs.motion }} ${{ steps.job.outputs.fps }}fps loop=${{ steps.job.outputs.loop }}"
